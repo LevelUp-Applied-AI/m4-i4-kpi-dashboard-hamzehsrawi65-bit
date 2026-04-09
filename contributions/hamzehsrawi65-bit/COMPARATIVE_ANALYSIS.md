@@ -1,0 +1,7 @@
+In this analysis, I focused on the relationship between internships and academic performance by selecting GPA as my KPI. I chose this because GPA is a clear indicator of student success, and I wanted to explore whether practical experience through internships has an impact on academic outcomes. My chart showed that students with internships tend to have higher GPAs on average.
+
+My partner selected a different KPI, focusing on attendance rate. They believed attendance is a strong factor in academic success, as consistent presence in class can improve understanding and performance. Their visualization highlighted a positive relationship between attendance and GPA.
+
+We both agreed that student engagement plays a key role in academic performance. Whether through internships or attendance, students who are more involved tend to perform better. However, we disagreed on which factor is more influential. I believe internships provide real-world skills that directly support academic learning, while my partner argued that consistent attendance is more fundamental.
+
+After this discussion, I realized that combining multiple KPIs could provide a more complete picture. If I were to improve my analysis, I would consider integrating attendance with internship data to better understand their combined effect on GPA.

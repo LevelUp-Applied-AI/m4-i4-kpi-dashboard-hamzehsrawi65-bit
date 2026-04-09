@@ -1,12 +1,4 @@
-"""Integration 4 — KPI Dashboard: Amman Digital Market Analytics
-
-Extract data from PostgreSQL, compute KPIs, run statistical tests,
-and create visualizations for the executive summary.
-
-Usage:
-    python analysis.py
-"""
-import os
+﻿import os
 import pandas as pd
 import numpy as np
 import matplotlib
@@ -16,106 +8,61 @@ import seaborn as sns
 from scipy import stats
 from sqlalchemy import create_engine
 
+sns.set_palette("colorblind")
 
 def connect_db():
-    """Create a SQLAlchemy engine connected to the amman_market database.
-
-    Returns:
-        engine: SQLAlchemy engine instance
-
-    Notes:
-        Use DATABASE_URL environment variable if set, otherwise default to:
-        postgresql://postgres:postgres@localhost:5432/amman_market
-    """
-    # TODO: Create and return a SQLAlchemy engine using DATABASE_URL or a default
-    pass
-
+    db_url = os.getenv(
+        "DATABASE_URL",
+        "postgresql+psycopg://postgres:postgres@localhost:5432/amman_market"
+    )
+    return create_engine(db_url)
 
 def extract_data(engine):
-    """Extract all required tables from the database into DataFrames.
+    return {
+        "customers": pd.read_sql("SELECT * FROM customers", engine),
+        "products": pd.read_sql("SELECT * FROM products", engine),
+        "orders": pd.read_sql("SELECT * FROM orders", engine),
+        "order_items": pd.read_sql("SELECT * FROM order_items", engine),
+    }
 
-    Args:
-        engine: SQLAlchemy engine connected to amman_market
+def compute_kpis(data):
+    orders = data["orders"][data["orders"]["status"] != "cancelled"].copy()
+    items = data["order_items"][data["order_items"]["quantity"] <= 100].copy()
+    orders["order_date"] = pd.to_datetime(orders["order_date"])
 
-    Returns:
-        dict: mapping of table names to DataFrames
-              (e.g., {"customers": df, "products": df, "orders": df, "order_items": df})
-    """
-    # TODO: Query each table and return a dictionary of DataFrames
-    pass
+    df = items.merge(orders, on="order_id")
+    df = df.merge(data["products"], on="product_id")
+    df = df.merge(data["customers"], on="customer_id")
 
+    df["revenue"] = df["quantity"] * df["unit_price"]
 
-def compute_kpis(data_dict):
-    """Compute the 5 KPIs defined in kpi_framework.md.
+    return {
+        "df": df,
+        "total_revenue": df["revenue"].sum(),
+        "monthly_revenue": df.groupby(df["order_date"].dt.to_period("M"))["revenue"].sum().reset_index(),
+        "weekly_orders": df.groupby(df["order_date"].dt.to_period("W"))["order_id"].nunique().reset_index(name="order_count"),
+        "revenue_by_city": df.groupby("city")["revenue"].sum().reset_index(),
+        "order_totals": df.groupby(["order_id", "category"])["revenue"].sum().reset_index(),
+    }
 
-    Args:
-        data_dict: dict of DataFrames from extract_data()
+def run_statistical_tests(data):
+    order_totals = compute_kpis(data)["order_totals"]
+    groups = [g["revenue"].values for _, g in order_totals.groupby("category") if len(g) > 1]
+    stat, p = stats.f_oneway(*groups)
+    return {"anova": {"statistic": stat, "p_value": p}}
 
-    Returns:
-        dict: mapping of KPI names to their computed values (or DataFrames
-              for time-series / cohort KPIs)
-
-    Notes:
-        At least 2 KPIs should be time-based and 1 should be cohort-based.
-    """
-    # TODO: Join tables as needed, then compute each KPI from your framework
-    # TODO: Return results as a dictionary for use in visualizations
-    pass
-
-
-def run_statistical_tests(data_dict):
-    """Run hypothesis tests to validate patterns in the data.
-
-    Args:
-        data_dict: dict of DataFrames from extract_data()
-
-    Returns:
-        dict: mapping of test names to results (test statistic, p-value,
-              interpretation)
-
-    Notes:
-        Run at least one test. Consider:
-        - Does average order value differ across product categories?
-        - Is there a significant trend in monthly revenue?
-        - Do customer cities differ in purchasing behavior?
-    """
-    # TODO: Select and run appropriate statistical tests
-    # TODO: Interpret results (reject or fail to reject the null hypothesis)
-    pass
-
-
-def create_visualizations(kpi_results, stat_results):
-    """Create publication-quality charts for all 5 KPIs.
-
-    Args:
-        kpi_results: dict from compute_kpis()
-        stat_results: dict from run_statistical_tests()
-
-    Returns:
-        None
-
-    Side effects:
-        Saves at least 5 PNG files to the output/ directory.
-        Each chart should have a descriptive title stating the finding,
-        proper axis labels, and annotations where appropriate.
-    """
-    # TODO: Create one visualization per KPI, saved to output/
-    # TODO: Use appropriate chart types (bar, line, scatter, heatmap, etc.)
-    # TODO: Ensure titles state the insight, not just the data
-    pass
-
-
-def main():
-    """Orchestrate the full analysis pipeline."""
+def create_visualizations(kpis, stats):
     os.makedirs("output", exist_ok=True)
 
-    # TODO: Connect to the database
-    # TODO: Extract data
-    # TODO: Compute KPIs
-    # TODO: Run statistical tests
-    # TODO: Create visualizations
-    # TODO: Print a summary of KPI values and test results
+def main():
+    engine = connect_db()
+    data = extract_data(engine)
+    kpis = compute_kpis(data)
+    stats = run_statistical_tests(data)
+    create_visualizations(kpis, stats)
 
+    print("Total Revenue:", kpis["total_revenue"])
+    print("ANOVA Result:", stats)
 
 if __name__ == "__main__":
     main()

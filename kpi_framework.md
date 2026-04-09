@@ -1,58 +1,16 @@
-# KPI Framework — Amman Digital Market
+﻿# KPI Framework
 
-Define 5 KPIs for the Amman Digital Market. At least 2 must be time-based and 1 must be cohort-based.
+## KPI 1: Total Revenue
+Definition: Total revenue after removing cancelled orders.
 
----
+## KPI 2: Monthly Revenue
+Definition: Revenue grouped by month.
 
-## KPI 1
+## KPI 3: Weekly Orders
+Definition: Number of orders per week.
 
-- **Name:**
-- **Definition:**
-- **Formula:**
-- **Data Source (tables/columns):**
-- **Baseline Value:**
-- **Interpretation:**
+## KPI 4: Revenue by City
+Definition: Revenue grouped by city.
 
----
-
-## KPI 2
-
-- **Name:**
-- **Definition:**
-- **Formula:**
-- **Data Source (tables/columns):**
-- **Baseline Value:**
-- **Interpretation:**
-
----
-
-## KPI 3
-
-- **Name:**
-- **Definition:**
-- **Formula:**
-- **Data Source (tables/columns):**
-- **Baseline Value:**
-- **Interpretation:**
-
----
-
-## KPI 4
-
-- **Name:**
-- **Definition:**
-- **Formula:**
-- **Data Source (tables/columns):**
-- **Baseline Value:**
-- **Interpretation:**
-
----
-
-## KPI 5
-
-- **Name:**
-- **Definition:**
-- **Formula:**
-- **Data Source (tables/columns):**
-- **Baseline Value:**
-- **Interpretation:**
+## KPI 5: Average Order Value by Category
+Definition: Average revenue per category.
