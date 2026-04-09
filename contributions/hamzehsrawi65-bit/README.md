@@ -1,0 +1,3 @@
+This chart compares the average GPA of students with and without internships. The data shows that students who have internships tend to achieve higher GPAs than those who do not. This suggests that gaining practical experience may positively impact academic performance, possibly by improving time management, motivation, or real-world understanding of course material.
+
+This finding is important because it highlights the value of internships beyond just career preparation. It may encourage students to seek internships earlier and help educators promote experiential learning opportunities as part of academic success strategies.
